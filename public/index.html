@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Luxe E-Commerce</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="icon" href="/images/cart.png" />
+</head>
+<body>
+  <header class="main-header">
+    <nav class="container">
+      <a href="/" class="store-logo">Luxe</a>
+      <!-- This is the CRITICAL container. The JS needs it to exist. -->
+      <div id="user-controls" class="nav-links">
+        <!-- Buttons will be injected here by auth.js -->
+      </div>
+    </nav>
+  </header>
+  <main class="container">
+    <section class="hero-section">
+      <h1>Discover Your Next Favorite Thing</h1>
+      <p>High-quality products curated just for you.</p>
+    </section>
+    <div id="products-container" class="products-grid"></div>
+  </main>
+  <footer class="main-footer">
+      <p>© 2025 Luxe E-Commerce</p>
+      <a href="/admin-login.html">Admin Portal</a>
+  </footer>
+  
+  <!--
+    SCRIPTS ARE LOADED LAST. By removing 'defer', we rely on the script's internal
+    logic (DOMContentLoaded) to prevent race conditions.
+  -->
+  <script src="/js/auth.js"></script>
+  <script src="/js/catalog.js"></script>
+</body>
+</html>

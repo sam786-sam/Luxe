@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Your Shopping Cart</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        .cart-container { max-width: 900px; margin: 3rem auto; }
+        .cart-item { display: flex; align-items: center; gap: 1.5rem; background: #fff; padding: 1.5rem; border-radius: 12px; margin-bottom: 1.5rem; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        .cart-item img { width: 100px; height: 100px; object-fit: cover; border-radius: 8px; }
+        .item-details { flex-grow: 1; }
+        .cart-summary { background: #fff; padding: 2rem; border-radius: 12px; margin-top: 2rem; text-align: right; }
+        .cart-summary h3 { font-size: 1.5rem; margin-bottom: 1rem; }
+    </style>
+</head>
+<body>
+    <header class="main-header">
+        <nav class="container">
+            <a href="/" class="store-logo">Luxe</a>
+            <div id="user-controls" class="nav-links"></div>
+        </nav>
+    </header>
+
+    <main class="container cart-container">
+        <h1>Your Shopping Cart</h1>
+        <div id="cart-items-container">
+            <!-- Cart items will be loaded here by cart.js -->
+        </div>
+        <div class="cart-summary">
+            <h3>Total: ₹<span id="cart-total">0.00</span></h3>
+            <button id="checkout-btn" class="btn btn-primary">Proceed to Checkout</button>
+            <a href="/" style="display: block; margin-top: 1rem;">Continue Shopping</a>
+        </div>
+    </main>
+
+    <script src="/js/auth.js"></script>
+    <script src="/js/cart.js"></script>
+</body>
+</html>

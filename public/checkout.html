@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Checkout</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <style>
+        .checkout-container { max-width: 800px; margin: 2rem auto; display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+        .form-section, .summary-section { background: #fff; padding: 2rem; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); }
+        .form-group { margin-bottom: 1rem; }
+        .form-group label { display: block; font-weight: 500; margin-bottom: 0.5rem; }
+        .form-group input { width: 100%; padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border-color); }
+        #error-message { color: #dc3545; margin-top: 1rem; text-align: center; font-weight: 500; }
+    </style>
+</head>
+<body>
+    <header class="main-header"><nav class="container"><a href="/" class="store-logo">Luxe</a></nav>
+        <div id="user-controls" class="nav-links"></div>
+    </header>
+
+    <main class="container">
+        <h1>Checkout</h1>
+        <div class="checkout-container">
+            <div class="form-section">
+                <h3>1. Shipping Address</h3>
+                <form id="address-form">
+                    <div class="form-group"><label for="street">Street Address</label><input type="text" id="street" required></div>
+                    <div class="form-group"><label for="city">City</label><input type="text" id="city" required></div>
+                    <div class="form-group"><label for="state">State</label><input type="text" id="state" required></div>
+                    <div class="form-group"><label for="postalCode">Postal Code</label><input type="text" id="postalCode" required></div>
+                    <div class="form-group"><label for="country">Country</label><input type="text" id="country" value="India" required></div>
+                </form>
+            </div>
+            <div class="summary-section">
+                <h3>2. Order & Payment</h3>
+                <div id="product-summary"></div>
+                <button id="pay-btn" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">Save Address & Pay Now</button>
+                <p id="error-message" style="display: none;"></p>
+            </div>
+        </div>
+    </main>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+        const params = new URLSearchParams(window.location.search);
+        const productId = params.get('id');
+        let product, user;
+
+        try {
+            // First, check if user is authenticated
+            const userRes = await fetch('/auth/check', { credentials: 'include' });
+            if (!userRes.ok) throw new Error('Authentication check failed.');
+            const userData = await userRes.json();
+            
+            if (!userData.authenticated) {
+                alert('Please log in to proceed to checkout.');
+                window.location.href = '/'; // Redirect if not logged in
+                return;
+            }
+            user = userData.user;
+
+            // Then, fetch the product details
+            const productRes = await fetch(`/api/products/${productId}`);
+            if (!productRes.ok) throw new Error('Product not found.');
+            product = await productRes.json();
+            
+            document.getElementById('product-summary').innerHTML = `
+                <img src="${product.image}" alt="${product.name}" style="width: 100px; border-radius: 8px; float: left; margin-right: 1rem;">
+                <h4>${product.name}</h4>
+                <p><strong>Price: ₹${product.price}</strong></p>
+            `;
+        } catch (err) {
+            document.getElementById('product-summary').innerHTML = `<p>Error loading details. Please try again.</p>`;
+            return;
+        }
+
+        const payBtn = document.getElementById('pay-btn');
+        payBtn.addEventListener('click', async () => {
+            const errorEl = document.getElementById('error-message');
+            errorEl.style.display = 'none';
+            payBtn.disabled = true;
+            payBtn.innerText = 'Processing...';
+
+            const address = {
+                street: document.getElementById('street').value,
+                city: document.getElementById('city').value,
+                state: document.getElementById('state').value,
+                postalCode: document.getElementById('postalCode').value,
+                country: document.getElementById('country').value
+            };
+            if (Object.values(address).some(f => !f)) {
+                errorEl.innerText = 'Please fill all address fields.';
+                errorEl.style.display = 'block';
+                payBtn.disabled = false;
+                payBtn.innerText = 'Save Address & Pay Now';
+                return;
+            }
+
+            try {
+                // Step 1: Save the address
+                const addressRes = await fetch('/api/address/save', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(address),
+                    // --- THIS IS THE FIX ---
+                    credentials: 'include'
+                });
+                if (!addressRes.ok) throw new Error('Could not save address.');
+
+                // Step 2: Create Razorpay Order
+                const orderRes = await fetch('/api/payment/create-order', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ amount: Math.round(parseFloat(product.price) * 100), productId: product.id }),
+                    // --- AND THIS IS THE FIX ---
+                    credentials: 'include'
+                });
+                if (!orderRes.ok) throw new Error('Could not create payment order.');
+                const orderData = await orderRes.json();
+
+                // Step 3: Open Razorpay Checkout
+                const options = {
+                    key: "rzp_test_avoUVonQ9CHjyC",
+                    amount: orderData.amount,
+                    currency: "INR",
+                    name: "Luxe E-Commerce",
+                    description: `Payment for ${product.name}`,
+                    order_id: orderData.id,
+                    handler: function (response) {
+                        alert("Payment successful!");
+                        window.location.href = "/success.html";
+                    },
+                    prefill: { name: user.name, email: user.email },
+                    theme: { color: "#2563eb" }
+                };
+                const rzp = new Razorpay(options);
+                rzp.open();
+
+            } catch (err) {
+                errorEl.innerText = err.message;
+                errorEl.style.display = 'block';
+            } finally {
+                payBtn.disabled = false;
+                payBtn.innerText = 'Save Address & Pay Now';
+            }
+        });
+    });
+    </script>
+</body>
+</html>

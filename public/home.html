@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Luxe E-Commerce</title>
+
+  <!-- Font Links -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="/css/style.css">
+  
+  <!-- Favicon -->
+  <link rel="icon" href="/images/cart.png" />
+</head>
+<body>
+  <header class="main-header">
+    <nav class="container">
+      <a href="/" class="store-logo">Luxe</a>
+      <div id="user-controls" class="nav-links">
+        <!-- Auth.js will populate this automatically -->
+      </div>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="hero-section">
+      <h1>Discover Your Next Favorite Thing</h1>
+      <p>High-quality products curated just for you.</p>
+    </section>
+    
+    <div id="products-container" class="products-grid">
+      <p id="loading-message">Loading Products...</p>
+    </div>
+  </main>
+
+  <footer class="main-footer">
+    <div class="container">
+      <p>© 2025 Luxe E-Commerce</p>
+      <a href="/admin-login.html">Admin Portal</a>
+    </div>
+  </footer>
+
+  <!-- JavaScript -->
+  <script src="/js/auth.js"></script>
+  <script src="/js/catalog.js"></script>
+</body>
+</html>

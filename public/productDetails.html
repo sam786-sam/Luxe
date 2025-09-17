@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Product Details</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .product-detail-container {
+      max-width: 1200px;
+      margin: 2rem auto;
+      padding: 2rem;
+    }
+    .product-detail-card {
+      display: flex;
+      gap: 3rem;
+      background: white;
+      padding: 2rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    }
+    .product-image {
+      width: 400px;
+      height: 400px;
+      object-fit: contain;
+      border-radius: 8px;
+    }
+    .product-info {
+      flex: 1;
+    }
+    .action-buttons {
+      margin-top: 2rem;
+      display: flex;
+      gap: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <header class="main-header">
+    <nav class="container">
+      <a href="/" class="store-logo">Luxe</a>
+      <div id="user-controls" class="nav-links"></div>
+    </nav>
+  </header>
+
+  <main class="container product-detail-container">
+    <div id="product-detail" class="product-detail-card">
+      <!-- Product details will be loaded here by productDetails.js -->
+    </div>
+  </main>
+
+  <script src="/js/auth.js"></script>
+  <script src="/js/productDetails.js"></script>
+</body>
+</html>

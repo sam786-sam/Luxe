@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Admin - Manage Products</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css" />
+  <style>
+    body { background-color: #e9ecef; }
+    .dashboard-container { max-width: 1400px; margin: 2rem auto; }
+    .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+    table { width: 100%; border-collapse: collapse; background: #fff; box-shadow: 0 4px 15px rgba(0,0,0,0.07); border-radius: 8px; overflow: hidden; }
+    th, td { padding: 1rem; text-align: left; border-bottom: 1px solid #dee2e6; }
+    th { background-color: #f8f9fa; }
+    .product-cell img { width: 50px; height: 50px; object-fit: cover; border-radius: 6px; }
+    .actions-cell button { margin-right: 0.5rem; }
+    /* Modal styles */
+    .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5); }
+    .modal-content { background-color: #fefefe; margin: 10% auto; padding: 2rem; border: 1px solid #888; width: 80%; max-width: 500px; border-radius: 12px; }
+    .close-btn { color: #aaa; float: right; font-size: 28px; font-weight: bold; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <header class="main-header">
+    <nav class="container">
+        <a href="/admin-dashboard.html" class="store-logo">Admin Portal</a>
+        <div>
+            <a href="/admin-dashboard.html" style="font-weight: 500;">View Orders</a>
+            <a href="/admin-products.html" style="font-weight: 500;">Manage Products</a>
+        </div>
+    </nav>
+  </header>
+
+  <main class="dashboard-container">
+    <div class="section-header">
+      <h1>Manage Products</h1>
+      <button id="add-product-btn" class="btn btn-primary">Add New Product</button>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Image</th>
+          <th>Name</th>
+          <th>Price</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="products-tbody"></tbody>
+    </table>
+  </main>
+
+  <!-- Add/Edit Product Modal -->
+  <div id="product-modal" class="modal">
+    <div class="modal-content">
+      <span class="close-btn">×</span>
+      <h2 id="modal-title">Add Product</h2>
+      <form id="product-form">
+        <input type="hidden" id="product-id">
+        <div class="form-group"><label>Name</label><input type="text" id="product-name" required></div>
+        <div class="form-group"><label>Description</label><textarea id="product-description" rows="3" style="width:100%"></textarea></div>
+        <div class="form-group"><label>Price</label><input type="number" id="product-price" step="0.01" required></div>
+        <div class="form-group"><label>Image Filename (e.g., new-item.webp)</label><input type="text" id="product-image" required></div>
+        <button type="submit" class="btn btn-primary">Save Product</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // All the JavaScript logic will go here
+    const tbody = document.getElementById('products-tbody');
+    const modal = document.getElementById('product-modal');
+    const modalTitle = document.getElementById('modal-title');
+    const form = document.getElementById('product-form');
+    const closeBtn = document.querySelector('.close-btn');
+    
+    async function fetchAndRenderProducts() {
+        const res = await fetch('/api/products');
+        const products = await res.json();
+        tbody.innerHTML = '';
+        products.forEach(p => {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>${p.id}</td>
+                <td><img src="${p.image}" alt="${p.name}"></td>
+                <td>${p.name}</td>
+                <td>₹${p.price}</td>
+                <td class="actions-cell">
+                    <button class="btn btn-secondary edit-btn" data-id="${p.id}">Edit</button>
+                    <button class="btn-remove delete-btn" data-id="${p.id}">Delete</button>
+                </td>
+            `;
+            tbody.appendChild(row);
+        });
+    }
+
+    document.getElementById('add-product-btn').addEventListener('click', () => {
+        form.reset();
+        document.getElementById('product-id').value = '';
+        modalTitle.innerText = 'Add New Product';
+        modal.style.display = 'block';
+    });
+
+    tbody.addEventListener('click', async (e) => {
+        const id = e.target.dataset.id;
+        if (e.target.classList.contains('edit-btn')) {
+            const res = await fetch(`/api/products/${id}`);
+            const product = await res.json();
+            document.getElementById('product-id').value = product.id;
+            document.getElementById('product-name').value = product.name;
+            document.getElementById('product-description').value = product.description;
+            document.getElementById('product-price').value = product.price;
+            document.getElementById('product-image').value = product.image.replace('/images/', '');
+            modalTitle.innerText = 'Edit Product';
+            modal.style.display = 'block';
+        }
+
+        if (e.target.classList.contains('delete-btn')) {
+            if (confirm(`Are you sure you want to delete product #${id}?`)) {
+                await fetch(`/api/admin/products/${id}`, { method: 'DELETE' });
+                fetchAndRenderProducts();
+            }
+        }
+    });
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const id = document.getElementById('product-id').value;
+        const body = {
+            name: document.getElementById('product-name').value,
+            description: document.getElementById('product-description').value,
+            price: document.getElementById('product-price').value,
+            image: `/images/${document.getElementById('product-image').value}`
+        };
+
+        if (id) { // If there's an ID, we're editing (PUT)
+            await fetch(`/api/admin/products/${id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body)
+            });
+        } else { // Otherwise, we're adding (POST)
+            await fetch('/api/admin/products', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body)
+            });
+        }
+        modal.style.display = 'none';
+        fetchAndRenderProducts();
+    });
+
+    closeBtn.onclick = () => modal.style.display = 'none';
+    window.onclick = (e) => { if (e.target == modal) modal.style.display = 'none'; };
+
+    fetchAndRenderProducts();
+  </script>
+</body>
+</html>
